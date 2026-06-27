@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<!-- saved from url=(0068)file:///C:/Users/BOOPATHY%20RAJAN/Downloads/vehicle_dashboard_1.html -->
+<html lang="ta"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f1117">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VehicleAlert">
+<link rel="manifest" href="file:///C:/Users/BOOPATHY%20RAJAN/Downloads/manifest.json">
+<title>Vehicle Theft Alert</title>
+<style>
+:root{
+  --bg:#0f1117;--surface:#1a1d27;--card:#21253a;--border:#2e3350;
+  --accent:#4f8ef7;--danger:#f74f4f;--success:#4fcf8e;--warning:#f7a84f;
+  --text:#e8eaf6;--muted:#7b82a8;--radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;overflow-x:hidden}
+
+/* Header */
+.header{display:flex;align-items:center;justify-content:space-between;padding:.9rem 1.1rem;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20}
+.hdr-left{display:flex;align-items:center;gap:10px}
+.logo{width:38px;height:38px;border-radius:50%;background:rgba(247,79,79,.15);display:flex;align-items:center;justify-content:center;font-size:18px}
+.hdr-title{font-size:15px;font-weight:700;letter-spacing:.2px}
+.hdr-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--success);margin-right:4px;animation:blink 1.2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.status-badge{display:flex;align-items:center;gap:5px;padding:5px 13px;border-radius:20px;font-size:12px;font-weight:700;transition:all .3s}
+.safe{background:rgba(79,207,142,.15);color:var(--success)}
+.alert-mode{background:rgba(247,79,79,.2);color:var(--danger);animation:pulse-badge .6s infinite alternate}
+@keyframes pulse-badge{from{opacity:1}to{opacity:.6}}
+
+/* Bottom nav */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 0;font-size:10px;color:var(--muted);border:none;background:transparent;cursor:pointer;transition:color .2s}
+.nav-btn.active{color:var(--accent)}
+.nav-icon{font-size:20px}
+
+/* Pages */
+.page{display:none;padding:1rem 1rem 90px;max-width:900px;margin:0 auto}
+.page.active{display:block}
+
+/* Config */
+.cfg{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;margin-bottom:1rem}
+.cfg-title{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px}
+.cfg input{width:100%;background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:8px 12px;font-size:14px;outline:none;margin-bottom:8px}
+.cfg input:focus{border-color:var(--accent)}
+.cfg input::placeholder{color:var(--muted)}
+.btn-primary{width:100%;background:var(--accent);color:#fff;border:none;border-radius:8px;padding:10px;font-size:14px;font-weight:700;cursor:pointer;transition:opacity .2s}
+.btn-primary:hover{opacity:.85}
+.cfg-hint{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.5}
+
+/* Error */
+.err-bar{background:rgba(247,79,79,.15);color:var(--danger);border:1px solid rgba(247,79,79,.3);border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:1rem;display:none}
+
+/* Metric grid */
+.metric-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:1rem}
+.mc{background:var(--card);border-radius:var(--radius);padding:14px;border:1px solid var(--border)}
+.mc-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.mc-val{font-size:22px;font-weight:800}
+.mc-sub{font-size:11px;color:var(--muted);margin-top:3px}
+
+/* Card */
+.card{background:var(--card);border-radius:var(--radius);border:1px solid var(--border);padding:1rem;margin-bottom:1rem}
+.card-title{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+
+/* Map */
+.map-container{width:100%;height:280px;border-radius:10px;overflow:hidden;border:1px solid var(--border);background:var(--bg);position:relative}
+.map-container iframe{width:100%;height:100%;border:none}
+.map-placeholder{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--muted);font-size:13px}
+.map-placeholder .big{font-size:36px}
+.coord-row{display:flex;justify-content:space-between;padding:7px 10px;background:var(--bg);border-radius:8px;margin-top:6px;font-size:13px}
+.coord-key{color:var(--muted)}
+.coord-val{font-family:monospace;color:var(--accent);font-weight:600}
+.maps-link{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--accent);text-decoration:none;margin-top:10px;padding:7px 14px;border:1px solid var(--accent);border-radius:8px}
+
+/* Sensor rows */
+.sensor-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+.sensor-row:last-of-type{border-bottom:none}
+.sensor-name{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.sensor-val{font-size:13px;font-weight:700}
+.dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.dot-g{background:var(--success)}.dot-r{background:var(--danger);animation:blink .8s infinite}.dot-b{background:var(--accent)}.dot-m{background:var(--muted)}
+
+/* Sine wave canvases */
+.wave-grid{display:flex;flex-direction:column;gap:12px}
+.wave-card{background:var(--card);border-radius:var(--radius);border:1px solid var(--border);padding:12px}
+.wave-label{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.wave-name{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.wave-val{font-size:13px;font-weight:700}
+canvas.wave{width:100%;height:60px;display:block;border-radius:6px;background:var(--bg)}
+
+/* Alert history */
+.alert-scroll{max-height:260px;overflow-y:auto}
+.alert-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.alert-item:last-child{border-bottom:none}
+.adot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.adot-r{background:var(--danger)}.adot-a{background:var(--warning)}.adot-b{background:var(--accent)}
+.atext{font-size:13px;color:var(--text)}
+.atime{font-size:11px;color:var(--muted);margin-top:2px}
+.amaps{font-size:11px;color:var(--accent);text-decoration:none}
+.alert-badge{font-size:11px;background:rgba(247,79,79,.15);color:var(--danger);padding:2px 10px;border-radius:20px;font-weight:700}
+.empty{font-size:13px;color:var(--muted);padding:2rem 0;text-align:center}
+
+/* Install banner */
+.install-banner{background:var(--surface);border:1px solid var(--accent);border-radius:var(--radius);padding:12px 14px;margin-bottom:1rem;display:none;align-items:center;justify-content:space-between;gap:10px}
+.install-text{font-size:13px;color:var(--text)}
+.install-text span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.btn-install{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:7px 16px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+
+/* Refresh btn */
+.btn-refresh{width:100%;margin-top:10px;background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:8px;font-size:13px;cursor:pointer;transition:border-color .2s,color .2s}
+.btn-refresh:hover{border-color:var(--accent);color:var(--accent)}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="hdr-left">
+    <div class="logo">🛡️</div>
+    <div>
+      <div class="hdr-title">Vehicle alert</div>
+      <div class="hdr-sub"><span class="live-dot"></span><span id="conn-lbl">Not connected</span></div>
+    </div>
+  </div>
+  <div class="status-badge safe" id="main-badge">✓ Safe</div>
+</div>
+
+<!-- Pages -->
+
+<!-- PAGE 1: Home / Dashboard -->
+<div class="page active" id="page-home">
+
+  <div style="padding-top:.8rem"></div>
+
+  <!-- Install banner -->
+  <div class="install-banner" id="install-banner">
+    <div class="install-text">
+      Home screen-ல install பண்ணுங்க
+      <span>App மாதிரி use பண்ணலாம்</span>
+    </div>
+    <button class="btn-install" id="install-btn">Install</button>
+  </div>
+
+  <!-- Config -->
+  <div class="cfg">
+    <div class="cfg-title">ThingSpeak config</div>
+    <input id="ch-id" placeholder="Channel ID (e.g. 2345678)" type="number">
+    <input id="rd-key" placeholder="Read API Key" type="text">
+    <button class="btn-primary" onclick="startFetch()">Connect &amp; Start</button>
+    <div class="cfg-hint">ThingSpeak → Channel → API Keys tab → Read API Key</div>
+  </div>
+
+  <div class="err-bar" id="err-bar">⚠ <span id="err-msg"></span></div>
+
+  <!-- Metrics -->
+  <div class="metric-grid">
+    <div class="mc">
+      <div class="mc-label">Alert status</div>
+      <div class="mc-val" id="mc-alert" style="color:var(--success)">Safe</div>
+      <div class="mc-sub">Field 1</div>
+    </div>
+    <div class="mc">
+      <div class="mc-label">Total alerts</div>
+      <div class="mc-val" id="mc-count">0</div>
+      <div class="mc-sub" id="mc-last">No data</div>
+    </div>
+    <div class="mc">
+      <div class="mc-label">Latitude</div>
+      <div class="mc-val" id="mc-lat" style="font-size:15px;padding-top:4px">—</div>
+      <div class="mc-sub">Field 2</div>
+    </div>
+    <div class="mc">
+      <div class="mc-label">Longitude</div>
+      <div class="mc-val" id="mc-lng" style="font-size:15px;padding-top:4px">—</div>
+      <div class="mc-sub">Field 3</div>
+    </div>
+  </div>
+
+  <!-- Sensor status -->
+  <div class="card">
+    <div class="card-title">📡 Live sensor status</div>
+    <div class="sensor-row">
+      <div class="sensor-name"><div class="dot dot-g" id="ir-dot"></div>IR sensor</div>
+      <div class="sensor-val" id="ir-val" style="color:var(--success)">Clear</div>
+    </div>
+    <div class="sensor-row">
+      <div class="sensor-name"><div class="dot dot-b" id="gps-dot"></div>GPS module</div>
+      <div class="sensor-val" id="gps-val" style="color:var(--muted)">Waiting...</div>
+    </div>
+    <div class="sensor-row">
+      <div class="sensor-name"><div class="dot dot-g" id="servo-dot"></div>Servo motor</div>
+      <div class="sensor-val" id="servo-val" style="color:var(--success)">0° — locked</div>
+    </div>
+    <div class="sensor-row">
+      <div class="sensor-name"><div class="dot dot-m" id="esp-dot"></div>ESP8266</div>
+      <div class="sensor-val" id="esp-val" style="color:var(--muted)">Offline</div>
+    </div>
+    <div style="margin-top:12px;font-size:12px;color:var(--muted)">Last update: <span id="last-upd" style="color:var(--text);font-weight:600">—</span></div>
+    <button class="btn-refresh" onclick="manualRefresh()">↺ Refresh now</button>
+  </div>
+
+</div>
+
+<!-- PAGE 2: GPS Map -->
+<div class="page" id="page-map">
+  <div style="padding-top:.8rem"></div>
+  <div class="card">
+    <div class="card-title">📍 GPS live location</div>
+    <div class="map-container" id="map-container">
+      <div class="map-placeholder" id="map-placeholder">
+        <div class="big">🗺️</div>
+        <div>Connect பண்ணி GPS data வந்தா map காட்டும்</div>
+      </div>
+    </div>
+    <div class="coord-row"><span class="coord-key">Latitude</span><span class="coord-val" id="lat-disp">—</span></div>
+    <div class="coord-row"><span class="coord-key">Longitude</span><span class="coord-val" id="lng-disp">—</span></div>
+    <a class="maps-link" id="maps-link" href="file:///C:/Users/BOOPATHY%20RAJAN/Downloads/vehicle_dashboard_1.html#" style="display:none" target="_blank">🗺 Google Maps-ல திறக்கவும்</a>
+  </div>
+
+  <!-- Alert locations -->
+  <div class="card">
+    <div class="card-title">
+      <span>🚨 Theft locations</span>
+      <span class="alert-badge" id="alert-badge">0 alerts</span>
+    </div>
+    <div class="alert-scroll" id="alert-list">
+      <div class="empty">No theft alerts recorded yet</div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 3: Signal waves -->
+<div class="page" id="page-signal">
+  <div style="padding-top:.8rem"></div>
+
+  <div class="wave-grid">
+    <!-- GPS Signal -->
+    <div class="wave-card">
+      <div class="wave-label">
+        <div class="wave-name">🛰 GPS signal</div>
+        <div class="wave-val" id="gps-wave-val" style="color:var(--accent)">Waiting...</div>
+      </div>
+      <canvas class="wave" id="wave-gps" height="60" width="300"></canvas>
+    </div>
+
+    <!-- ESP8266 WiFi -->
+    <div class="wave-card">
+      <div class="wave-label">
+        <div class="wave-name">📶 ESP8266 WiFi signal</div>
+        <div class="wave-val" id="esp-wave-val" style="color:var(--success)">Offline</div>
+      </div>
+      <canvas class="wave" id="wave-esp" height="60" width="300"></canvas>
+    </div>
+
+    <!-- ThingSpeak Upload -->
+    <div class="wave-card">
+      <div class="wave-label">
+        <div class="wave-name">☁ ThingSpeak upload</div>
+        <div class="wave-val" id="ts-wave-val" style="color:var(--warning)">Idle</div>
+      </div>
+      <canvas class="wave" id="wave-ts" height="60" width="300"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Signal info</div>
+    <div class="sensor-row">
+      <div class="sensor-name">GPS satellites</div>
+      <div class="sensor-val" id="sat-val" style="color:var(--accent)">—</div>
+    </div>
+    <div class="sensor-row">
+      <div class="sensor-name">Data points uploaded</div>
+      <div class="sensor-val" id="upload-count" style="color:var(--success)">0</div>
+    </div>
+    <div class="sensor-row">
+      <div class="sensor-name">Refresh interval</div>
+      <div class="sensor-val" style="color:var(--muted)">15 seconds</div>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom nav -->
+<div class="bottom-nav">
+  <button class="nav-btn active" id="nav-home" onclick="showPage(&#39;home&#39;)">
+    <span class="nav-icon">🏠</span>Dashboard
+  </button>
+  <button class="nav-btn" id="nav-map" onclick="showPage(&#39;map&#39;)">
+    <span class="nav-icon">📍</span>GPS Map
+  </button>
+  <button class="nav-btn" id="nav-signal" onclick="showPage(&#39;signal&#39;)">
+    <span class="nav-icon">📊</span>Signals
+  </button>
+</div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────
+let channelId='', readKey='', timer=null, alertCount=0, alertHistory=[];
+let currentLat=0, currentLng=0, isConnected=false, uploadCount=0;
+let gpsFix=false;
+
+// ── Page navigation ────────────────────────────────────────────
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.getElementById('nav-'+name).classList.add('active');
+}
+
+// ── PWA Install ────────────────────────────────────────────────
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('install-banner').style.display = 'flex';
+});
+document.getElementById('install-btn').addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  if (outcome === 'accepted') document.getElementById('install-banner').style.display = 'none';
+  deferredPrompt = null;
+});
+
+// ── Error ──────────────────────────────────────────────────────
+function showErr(msg) {
+  document.getElementById('err-msg').textContent = msg;
+  document.getElementById('err-bar').style.display = 'block';
+  setTimeout(() => { document.getElementById('err-bar').style.display = 'none'; }, 7000);
+}
+
+// ── Connect ────────────────────────────────────────────────────
+function startFetch() {
+  channelId = document.getElementById('ch-id').value.trim();
+  readKey   = document.getElementById('rd-key').value.trim();
+  if (!channelId || !readKey) { showErr('Channel ID மற்றும் Read API Key இரண்டும் போடுங்க.'); return; }
+  if (timer) clearInterval(timer);
+  fetchLatest();
+  fetchHistory();
+  timer = setInterval(() => { fetchLatest(); uploadCount++; document.getElementById('upload-count').textContent = uploadCount; }, 15000);
+}
+
+// ── Fetch latest feed ──────────────────────────────────────────
+async function fetchLatest() {
+  try {
+    const res = await fetch(`https://api.thingspeak.com/channels/${channelId}/feeds/last.json?api_key=${readKey}`);
+    if (!res.ok) { showErr('ThingSpeak error ' + res.status + ' — Key சரியா இருக்கா?'); return; }
+    const d = await res.json();
+    updateDash(d);
+    isConnected = true;
+  } catch(e) { showErr('Network error — Internet சரியா இருக்கா?'); }
+}
+
+// ── Fetch alert history ────────────────────────────────────────
+async function fetchHistory() {
+  try {
+    const res = await fetch(`https://api.thingspeak.com/channels/${channelId}/feeds.json?api_key=${readKey}&results=30`);
+    if (!res.ok) return;
+    const d = await res.json();
+    alertHistory = (d.feeds||[]).filter(f=>f.field1==='1').map(f=>({
+      lat: parseFloat(f.field2||0).toFixed(6),
+      lng: parseFloat(f.field3||0).toFixed(6),
+      time: fmtTime(f.created_at)
+    }));
+    alertCount = alertHistory.length;
+    renderHistory();
+  } catch(e){}
+}
+
+// ── Update dashboard ───────────────────────────────────────────
+function updateDash(d) {
+  const isAlert = d.field1 === '1';
+  const lat = parseFloat(d.field2||0);
+  const lng = parseFloat(d.field3||0);
+  gpsFix = lat!==0 && lng!==0;
+  currentLat = lat; currentLng = lng;
+  const t = fmtTime(d.created_at);
+
+  document.getElementById('conn-lbl').textContent = 'Live — ThingSpeak';
+  document.getElementById('last-upd').textContent = t;
+  document.getElementById('mc-last').textContent = t;
+  document.getElementById('esp-val').textContent = 'Online';
+  document.getElementById('esp-val').style.color = 'var(--success)';
+  document.getElementById('esp-dot').className = 'dot dot-g';
+  document.getElementById('esp-wave-val').textContent = 'Connected';
+  document.getElementById('ts-wave-val').textContent = 'Uploading';
+
+  // Alert state
+  const badge = document.getElementById('main-badge');
+  if (isAlert) {
+    badge.className='status-badge alert-mode'; badge.textContent='⚠ Theft alert!';
+    document.getElementById('mc-alert').textContent='ALERT!';
+    document.getElementById('mc-alert').style.color='var(--danger)';
+    document.getElementById('ir-val').textContent='Triggered!';
+    document.getElementById('ir-val').style.color='var(--danger)';
+    document.getElementById('ir-dot').className='dot dot-r';
+    document.getElementById('servo-val').textContent='90° — triggered';
+    document.getElementById('servo-val').style.color='var(--warning)';
+  } else {
+    badge.className='status-badge safe'; badge.textContent='✓ Safe';
+    document.getElementById('mc-alert').textContent='Safe';
+    document.getElementById('mc-alert').style.color='var(--success)';
+    document.getElementById('ir-val').textContent='Clear';
+    document.getElementById('ir-val').style.color='var(--success)';
+    document.getElementById('ir-dot').className='dot dot-g';
+    document.getElementById('servo-val').textContent='0° — locked';
+    document.getElementById('servo-val').style.color='var(--success)';
+  }
+
+  // GPS
+  if (gpsFix) {
+    const ls=lat.toFixed(6), lns=lng.toFixed(6);
+    document.getElementById('mc-lat').textContent=ls;
+    document.getElementById('mc-lng').textContent=lns;
+    document.getElementById('lat-disp').textContent=ls;
+    document.getElementById('lng-disp').textContent=lns;
+    document.getElementById('gps-val').textContent='Fixed';
+    document.getElementById('gps-val').style.color='var(--accent)';
+    document.getElementById('gps-dot').className='dot dot-b';
+    document.getElementById('gps-wave-val').textContent='Fixed';
+    document.getElementById('sat-val').textContent='Active';
+    updateMap(ls, lns);
+    const ml=document.getElementById('maps-link');
+    ml.href='https://www.google.com/maps?q='+ls+','+lns;
+    ml.style.display='inline-flex';
+  } else {
+    document.getElementById('gps-val').textContent='No fix';
+    document.getElementById('gps-val').style.color='var(--muted)';
+    document.getElementById('gps-wave-val').textContent='No fix';
+  }
+}
+
+// ── Embed Google Map ───────────────────────────────────────────
+let mapLoaded = false;
+function updateMap(lat, lng) {
+  const container = document.getElementById('map-container');
+  const placeholder = document.getElementById('map-placeholder');
+  if (placeholder) placeholder.style.display='none';
+  if (!mapLoaded) {
+    mapLoaded = true;
+    const iframe = document.createElement('iframe');
+    iframe.src = `https://maps.google.com/maps?q=${lat},${lng}&z=16&output=embed`;
+    iframe.style = 'width:100%;height:100%;border:none';
+    iframe.loading = 'lazy';
+    container.appendChild(iframe);
+  } else {
+    const iframe = container.querySelector('iframe');
+    if (iframe) iframe.src = `https://maps.google.com/maps?q=${lat},${lng}&z=16&output=embed`;
+  }
+}
+
+// ── Alert history render ───────────────────────────────────────
+function renderHistory() {
+  document.getElementById('alert-badge').textContent = alertCount + ' alerts';
+  document.getElementById('mc-count').textContent = alertCount;
+  const list = document.getElementById('alert-list');
+  if (!alertHistory.length) {
+    list.innerHTML='<div class="empty">No theft alerts recorded yet</div>'; return;
+  }
+  list.innerHTML = alertHistory.map(a=>`
+    <div class="alert-item">
+      <div class="adot adot-r"></div>
+      <div>
+        <div class="atext">IR intrusion detected</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:1px">${a.lat}, ${a.lng}</div>
+        <div style="display:flex;gap:10px;align-items:center;margin-top:2px">
+          <span class="atime">${a.time}</span>
+          <a class="amaps" href="https://www.google.com/maps?q=${a.lat},${a.lng}" target="_blank">Maps ↗</a>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function manualRefresh(){ fetchLatest(); fetchHistory(); }
+
+function fmtTime(iso){
+  if(!iso)return'—';
+  try{
+    const d=new Date(iso);
+    return d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' '+d.toLocaleDateString('en-IN');
+  }catch(e){return iso;}
+}
+
+// ── Sine wave animations ───────────────────────────────────────
+const waves = {
+  gps: { canvas: null, ctx: null, color: '#4f8ef7', phase: 0, amp: 1, freq: 1.5, active: false },
+  esp: { canvas: null, ctx: null, color: '#4fcf8e', phase: 0, amp: 1, freq: 2.0, active: false },
+  ts:  { canvas: null, ctx: null, color: '#f7a84f', phase: 0, amp: 1, freq: 1.0, active: false }
+};
+
+function initWaves() {
+  waves.gps.canvas = document.getElementById('wave-gps');
+  waves.esp.canvas = document.getElementById('wave-esp');
+  waves.ts.canvas  = document.getElementById('wave-ts');
+  for (const k in waves) {
+    waves[k].ctx = waves[k].canvas.getContext('2d');
+    resizeCanvas(waves[k].canvas);
+  }
+}
+
+function resizeCanvas(c) {
+  c.width  = c.offsetWidth  || 300;
+  c.height = c.offsetHeight || 60;
+}
+
+function drawWave(w) {
+  const c = w.canvas, ctx = w.ctx;
+  if (!c || !ctx) return;
+  const W = c.width, H = c.height;
+  ctx.clearRect(0,0,W,H);
+
+  if (!w.active) {
+    // flat line when inactive
+    ctx.strokeStyle = 'rgba(123,130,168,0.3)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, H/2);
+    ctx.lineTo(W, H/2);
+    ctx.stroke();
+    return;
+  }
+
+  ctx.strokeStyle = w.color;
+  ctx.lineWidth = 2;
+  ctx.shadowBlur = 8;
+  ctx.shadowColor = w.color;
+  ctx.beginPath();
+  for (let x=0; x<=W; x++) {
+    const t = (x/W) * Math.PI * 2 * w.freq + w.phase;
+    const y = H/2 - Math.sin(t) * (H/2 - 8) * w.amp;
+    x===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  w.phase += 0.08;
+}
+
+function animateWaves() {
+  // Activate based on connection state
+  waves.gps.active = gpsFix;
+  waves.esp.active = isConnected;
+  waves.ts.active  = isConnected;
+
+  // Amplitude variation for realism
+  waves.gps.amp = gpsFix    ? 0.7 + Math.sin(Date.now()/800)*0.3 : 0;
+  waves.esp.amp = isConnected ? 0.8 + Math.sin(Date.now()/600)*0.2 : 0;
+  waves.ts.amp  = isConnected ? 0.5 + Math.sin(Date.now()/1200)*0.5 : 0;
+
+  for (const k in waves) drawWave(waves[k]);
+  requestAnimationFrame(animateWaves);
+}
+
+window.addEventListener('load', () => {
+  initWaves();
+  animateWaves();
+});
+window.addEventListener('resize', () => {
+  for (const k in waves) resizeCanvas(waves[k].canvas);
+});
+</script>
+
+
+</body></html>
